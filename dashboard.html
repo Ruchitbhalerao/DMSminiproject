@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Afterlife Vault - Dashboard</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-inner">
+            <a href="/" class="brand" style="text-decoration: none; color: inherit;">
+                <span>Digital Afterlife Vault</span>
+            </a>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <a href="/executor-login" class="small-text" style="text-decoration: none; font-weight: 600; color: var(--text-mid);">
+                    Executor Portal
+                </a>
+                <a href="/logout" class="btn btn-secondary" style="padding: 0.5rem 1rem;">
+                    Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="app-container animate-in">
+        <header style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <h1 style="font-family: var(--font-display); font-size: 2.25rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.25rem;">Dashboard</h1>
+                <p class="small-text" style="color: var(--text-mid); font-weight: 500;">Secure Management Console</p>
+            </div>
+        </header>
+
+        <!-- Action & Status Row (Split Cards) -->
+        <div style="display: flex; gap: 1.5rem; margin-bottom: 2.5rem;">
+            <!-- Dormancy Card -->
+            <div class="bento-item" style="flex: 1; margin-bottom: 0; padding: 1.5rem 2rem; display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 1.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <span class="small-text" style="font-weight: 700; text-transform: uppercase; color: var(--text-mid);">Dormancy Limit:</span>
+                        <span class="metric-badge" id="thresholdDisplay">60 Days</span>
+                    </div>
+                    
+                    <form action="/update-inactivity" method="POST" style="display: flex; gap: 0.5rem; border-left: 1px solid var(--border-subtle); padding-left: 1.5rem;">
+                        <input type="number" name="days" id="daysInput" min="1" required placeholder="Update Limit" style="width: 120px; padding: 0.5rem 0.75rem; font-size: 0.85rem;">
+                        <button type="submit" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.8rem;">Update</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- New Record Card -->
+            <div class="bento-item" style="margin-bottom: 0; padding: 1.5rem 2rem; display: flex; align-items: center;">
+                <button onclick="document.getElementById('addEntryModal').style.display='flex'" class="btn btn-primary" style="padding: 0.75rem 1.75rem;">
+                    Add New Record
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Flow -->
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            
+            <!-- Section 1: Secured Vault Records (Primary) -->
+            <div class="bento-item animate-in" style="min-height: 400px;">
+                <div class="card-title" style="justify-content: space-between; margin-bottom: 2rem;">
+                    <div style="display: flex; align-items: center; gap: 0.6rem;">
+                        Secured Vault Records
+                    </div>
+                    <div id="vaultStats" class="small-text" style="font-weight: 700; color: var(--brand-primary);">0 TOTAL ASSETS</div>
+                </div>
+                
+                <div id="vaultContainer" class="vault-list">
+                    <!-- Assets injected here -->
+                </div>
+            </div>
+
+            <div id="executorSection" class="bento-item animate-in">
+                <div class="card-title">
+                    Executor
+                </div>
+                
+                <div class="grid-fields" style="margin-bottom: 2rem; align-items: flex-start;">
+                    <form action="/add-executor" method="POST" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <p class="small-text" style="font-weight: 800; margin-bottom: 0.5rem; color: var(--text-mid);">REGISTER NEW EXECUTOR</p>
+                        <input name="name" placeholder="Full Name" required>
+                        <input type="email" name="email" placeholder="Email Address" required>
+                        <button type="submit" class="btn btn-primary w-full">Authorize Protector</button>
+                    </form>
+                    
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <p class="small-text" style="font-weight: 800; color: var(--text-mid);">ACTIVE REGISTRY</p>
+                            <a href="/executor-login" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; text-decoration: none;">
+                                Open Executor Portal
+                            </a>
+                        </div>
+                        <div id="executorList" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <!-- Executors injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: Add Record -->
+    <div id="addEntryModal" class="modal-overlay">
+        <div class="modal-content animate-in">
+            <header style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div style="padding: 2rem 2rem 0;">
+                    <h2 style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 800;">Add Item</h2>
+                    <p class="small-text">Save details for your vault</p>
+                </div>
+                <button onclick="document.getElementById('addEntryModal').style.display='none'" class="modal-close" style="padding: 2rem 2rem 0;">
+                    &times;
+                </button>
+            </header>
+
+            <div class="modal-body">
+                <form action="/add-vault" method="POST" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div class="field-row">
+                        <label>Classification Category</label>
+                        <select name="category" id="categorySelect" required>
+                            <option value="">Select Classification...</option>
+                            <option value="Financial Information">Financial Information</option>
+                            <option value="Policies & Legal Documents">Policies & Legal Documents</option>
+                            <option value="Credentials">Credentials</option>
+                            <option value="Personal Messages">Personal Messages</option>
+                            <option value="Other / Custom Info">Other / Custom Info</option>
+                        </select>
+                    </div>
+
+                    <div class="field-row">
+                        <label>Executor</label>
+                        <select name="executorId" id="executorDropdown" required>
+                            <option value="">Restricted to Owner only</option>
+                        </select>
+                    </div>
+
+                    <div class="field-row">
+                        <label>Asset Label / Title</label>
+                        <input name="title" placeholder="Record Title (e.g., Primary Savings)" required>
+                    </div>
+
+                    <div id="presetFieldsContainer" style="display: flex; flex-direction: column; gap: 1.25rem;">
+                        <!-- Schema-specific fields injected via JS -->
+                    </div>
+
+                    <div id="customFieldsToggle" style="display: none; border-top: 1px dashed var(--border-subtle); padding-top: 1.5rem; margin-top: 0.5rem;">
+                        <p class="small-text" style="font-weight: 800; margin-bottom: 1rem; color: var(--text-mid); letter-spacing: 0.05em;">CUSTOM RECORD SCHEMA</p>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <input name="key1" placeholder="Field Label (e.g., Policy ID)">
+                            <input name="val1" placeholder="Field Value (e.g., AX-789)">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-full" style="padding: 1.25rem;">
+                        Encrypt & Store Record
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const presetFieldsMap = {
+        "Financial Information": ["Bank Name", "Account Holder Name", "Account Number", "IFSC Code"],
+        "Policies & Legal Documents": ["Document Type", "Provider Name", "Policy Number / ID Number", "Issue Date", "Expiry Date"],
+        "Credentials": ["Platform", "Username / Email", "Password"],
+        "Personal Messages": ["Message Content"],
+        "Other / Custom Info": []
+    };
+
+    async function loadDashboard(){
+        const res = await fetch('/api/dashboard');
+        const data = await res.json();
+
+        document.getElementById('thresholdDisplay').innerText = `${data.inactivityLimit} Days`;
+        document.getElementById('daysInput').value = data.inactivityLimit;
+        document.getElementById('vaultStats').innerText = `${data.vaults.length} TOTAL ASSETS`;
+
+        const executorList = document.getElementById('executorList');
+        const dropdown = document.getElementById('executorDropdown');
+        const vaultContainer = document.getElementById('vaultContainer');
+
+        executorList.innerHTML = "";
+        dropdown.innerHTML = '<option value="">Private</option>';
+        vaultContainer.innerHTML = "";
+
+        data.executors.forEach(e => {
+            const div = document.createElement('div');
+            div.className = "bordered-item animate-in";
+            div.style = "display: flex; justify-content: space-between; align-items: center; padding: 1rem;";
+            div.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                    <div style="overflow: hidden; flex: 1;">
+                        <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-high);">${e.name}</div>
+                        <div style="font-size: 0.7rem; color: var(--text-mid);">${e.email}</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.5rem 0.75rem; border-radius: 6px; display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="font-family: monospace; font-size: 0.75rem; font-weight: 700; color: var(--brand-primary); letter-spacing: 0.05em;">${e.accessCode}</span>
+                        <button onclick="copyToClipboard('${e.accessCode}', this)" style="background: none; border: none; color: var(--text-low); cursor: pointer; padding: 2px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <form action="/delete-executor" method="POST" style="margin: 0; margin-left: 1rem;">
+                    <input type="hidden" name="id" value="${e._id}">
+                    <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; border-radius: 6px; color: #ef4444; font-size: 0.7rem; font-weight: 700;">
+                        REMOVE
+                    </button>
+                </form>
+            `;
+            executorList.appendChild(div);
+
+            const opt = document.createElement('option');
+            opt.value = e._id;
+            opt.textContent = e.name;
+            dropdown.appendChild(opt);
+        });
+
+        if (data.vaults.length === 0) {
+            vaultContainer.innerHTML = `<div style="grid-column: 1/-1; padding: 6rem 2rem; text-align: center; border: 1px dashed var(--border-subtle); border-radius: var(--radius-md); background: #fafafa;">
+                <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-high); margin-bottom: 0.5rem;">Your vault is empty</h3>
+                <p class="small-text" style="color: var(--text-mid); max-width: 300px; margin: 0 auto;">Start by adding your first secure record to the vault.</p>
+            </div>`;
+        }
+
+        data.vaults.forEach(v => {
+            const item = document.createElement('div');
+            item.className = 'vault-card animate-in';
+            
+            let fieldsHtml = "";
+            let fieldCount = 0;
+            for (let key in v.data) {
+                fieldCount++;
+                const isSensitive = key.toLowerCase().includes('password') || key.toLowerCase().includes('key') || key.toLowerCase().includes('code');
+                const isHidden = fieldCount > 2;
+                fieldsHtml += `
+                <div class="label-value-row ${isHidden ? 'hidden-field' : ''}" style="${isHidden ? 'display:none;' : ''}">
+                    <span class="label-value-label">${key}</span>
+                    <span class="${isSensitive ? 'sensitive-data' : ''} label-value-text" onclick="this.classList.toggle('revealed')">${v.data[key]}</span>
+                </div>`;
+            }
+
+            item.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
+                    <span class="item-badge" style="background: rgba(59, 130, 246, 0.1); color: var(--brand-primary); padding: 4px 10px;">${v.category}</span>
+                    <form action="/delete-vault" method="POST" style="margin: 0;">
+                        <input type="hidden" name="id" value="${v._id}">
+                        <button type="submit" style="background: none; border: none; color: var(--text-low); cursor: pointer; transition: color 0.2s; font-size: 0.7rem; font-weight: 700;" onmouseover="this.style.color='var(--brand-danger)'" onmouseout="this.style.color='var(--text-low)'">
+                            DELETE
+                        </button>
+                    </form>
+                </div>
+                <h3 style="font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; color: var(--text-high); margin-bottom: 1rem; letter-spacing: -0.02em;">${v.title}</h3>
+                <div class="label-value-grid">${fieldsHtml}</div>
+                
+                ${fieldCount > 2 ? `
+                    <button class="small-text" style="background:none; border:none; color:var(--brand-primary); cursor:pointer; margin-top:0.75rem; font-weight:700; display:flex; align-items:center; gap:0.25rem;" onclick="toggleFields(this)">
+                        <span>Show More</span>
+                        <i data-lucide="chevron-down" style="width:12px;"></i>
+                    </button>
+                ` : ''}
+
+                <div class="small-text" style="margin-top: 1.5rem; display: flex; align-items: center; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid #f1f5f9;">
+                    <span style="font-weight: 600; color: var(--text-mid);">Access: ${v.executor ? v.executor.name : 'Owner Only'}</span>
+                </div>
+            `;
+            vaultContainer.appendChild(item);
+        });
+    }
+
+    function toggleFields(btn) {
+        const container = btn.previousElementSibling;
+        const hiddenFields = container.querySelectorAll('.hidden-field');
+        const isCollapsed = btn.querySelector('span').innerText === 'Show More';
+        
+        hiddenFields.forEach(f => f.style.display = isCollapsed ? 'flex' : 'none');
+        btn.querySelector('span').innerText = isCollapsed ? 'Show Less' : 'Show More';
+    }
+
+    document.getElementById('categorySelect').addEventListener('change', (e) => {
+        const container = document.getElementById('presetFieldsContainer');
+        const customToggle = document.getElementById('customFieldsToggle');
+        
+        container.innerHTML = "";
+        
+        if (e.target.value === "Other / Custom Info") {
+            customToggle.style.display = 'block';
+        } else {
+            customToggle.style.display = 'none';
+            const fields = presetFieldsMap[e.target.value];
+            if (fields) {
+                fields.forEach(f => {
+                    const isPass = f.toLowerCase().includes('password');
+                    const isMessage = f.toLowerCase().includes('message');
+                    
+                    let inputHtml = "";
+                    if (isMessage) {
+                        inputHtml = `<textarea name="${f}" rows="4" placeholder="Enter ${f.toLowerCase()}..." required></textarea>`;
+                    } else {
+                        let placeholder = `Enter ${f.toLowerCase()}...`;
+                        if (f === "Document Type") placeholder = "Insurance / PAN / Aadhaar / Property";
+                        inputHtml = `<input name="${f}" type="${isPass ? 'password' : 'text'}" placeholder="${placeholder}" required>`;
+                    }
+
+                    container.innerHTML += `
+                        <div class="field-row">
+                            <label>${f}</label>
+                            ${inputHtml}
+                        </div>
+                    `;
+                });
+            }
+        }
+    });
+
+    function copyToClipboard(text, btn) {
+        navigator.clipboard.writeText(text).then(() => {
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check"><path d="M20 6 9 17l-5-5"/></svg>';
+            setTimeout(() => {
+                btn.innerHTML = originalContent;
+            }, 2000);
+        });
+    }
+
+    loadDashboard();
+    </script>
+</body>
+</html>

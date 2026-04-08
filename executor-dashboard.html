@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executor Portal - Digital Afterlife Vault</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-inner">
+            <a href="/" class="brand" style="text-decoration: none; color: inherit;">
+                <span>Digital Afterlife Vault</span>
+            </a>
+            <a href="/logout" class="btn btn-secondary" style="padding: 0.5rem 1rem;">
+                Logout
+            </a>
+        </div>
+    </nav>
+
+    <main class="app-container animate-in">
+        <header style="margin-bottom: 4rem; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <h2 style="font-family: var(--font-display); font-size: 0.75rem; font-weight: 700; color: var(--text-mid); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem;">Executor Portal</h2>
+                <h1 style="font-family: var(--font-display); font-size: 2.25rem; font-weight: 800; color: var(--text-high); margin-bottom: 0.75rem; letter-spacing: -0.02em;">Authorized Assets</h1>
+                <p class="small-text" style="font-weight: 500; color: var(--text-mid);">Secured records released for your oversight and administration.</p>
+            </div>
+        </header>
+
+        <!-- Summary Metrics -->
+        <div class="stats-panel" id="statsPanel">
+            <div class="stat-card">
+                <p class="stat-label">Total Records</p>
+                <p class="stat-value" id="totalRecords">0</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Categories</p>
+                <p class="stat-value" id="totalCategories">0</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Last Synchronization</p>
+                <p class="stat-value" id="lastSync" style="font-size: 1.25rem;">Just now</p>
+            </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="search-container" style="max-width: 600px;">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search by asset title, category, or keyword..." style="background: #ffffff; border-radius: var(--radius-sm); padding-left: 1.5rem;">
+        </div>
+
+        <div id="vaultGroupsContainer">
+            <!-- Categorized groups injected here -->
+        </div>
+    </main>
+
+    <script>
+    let allVaults = [];
+
+    async function fetchData(){
+        const res = await fetch('/api/executor-data');
+        const data = await res.json();
+        allVaults = data.vaults;
+        renderDashboard();
+    }
+
+    function renderDashboard(filter = ""){
+        const container = document.getElementById('vaultGroupsContainer');
+        const filtered = allVaults.filter(v => 
+            v.title.toLowerCase().includes(filter.toLowerCase()) || 
+            v.category.toLowerCase().includes(filter.toLowerCase())
+        );
+
+        // Update Stats
+        document.getElementById('totalRecords').innerText = filtered.length;
+        const categories = [...new Set(filtered.map(v => v.category))];
+        document.getElementById('totalCategories').innerText = categories.length;
+        document.getElementById('lastSync').innerText = new Date().toLocaleDateString();
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<div style="grid-column: 1/-1; padding: 6rem 2rem; text-align: center; border: 1px dashed var(--border-subtle); border-radius: var(--radius-md); background: #ffffff;">
+                <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-high); margin-bottom: 0.5rem;">No matching records</h3>
+                <p class="small-text" style="color: var(--text-mid); max-width: 300px; margin: 0 auto;">Refine your search or check accessibility status.</p>
+            </div>`;
+            return;
+        }
+
+        // Grouping logic
+        const groups = {};
+        filtered.forEach(v => {
+            if(!groups[v.category]) groups[v.category] = [];
+            groups[v.category].push(v);
+        });
+
+        container.innerHTML = "";
+        for (let category in groups) {
+            const section = document.createElement('div');
+            section.className = 'category-section animate-in';
+            
+            let cardsHtml = "";
+            groups[category].forEach(v => {
+                let fieldsHtml = "";
+                for (let key in v.data) {
+                    const isSensitive = key.toLowerCase().includes('password') || key.toLowerCase().includes('key') || key.toLowerCase().includes('code');
+                    fieldsHtml += `
+                        <div class="label-value-row">
+                            <span class="label-value-label">${key}</span>
+                            <span class="${isSensitive ? 'sensitive-data' : ''} label-value-text" onclick="this.classList.toggle('revealed')">${v.data[key]}</span>
+                        </div>`;
+                }
+
+                cardsHtml += `
+                    <div class="vault-card">
+                        <h3 style="font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; color: var(--text-high); margin-bottom: 1rem; letter-spacing: -0.02em;">${v.title}</h3>
+                        <div class="label-value-grid">
+                            ${fieldsHtml}
+                        </div>
+                        <div class="small-text" style="margin-top: 1.5rem; display: flex; align-items: center; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid #f1f5f9;">
+                            <span style="font-weight: 600; color: var(--text-mid);">Secured Access Authorized</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            section.innerHTML = `
+                <div class="category-header">
+                    <h3>${category}</h3>
+                    <span class="category-count">${groups[category].length} items</span>
+                </div>
+                <div class="vault-list-grouped">
+                    ${cardsHtml}
+                </div>
+            `;
+            container.appendChild(section);
+        }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+        renderDashboard(e.target.value);
+    });
+
+    fetchData();
+    </script>
+</body>
+</html>

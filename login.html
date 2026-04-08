@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - Digital Afterlife Vault</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="auth-layout animate-in">
+        <div class="auth-card">
+            <header class="auth-header">
+                <h1 style="font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; color: var(--text-high);">Digital Afterlife Vault</h1>
+                <p style="color: var(--text-mid); font-size: 0.9rem;">Authentication required for vault access</p>
+            </header>
+
+            <form action="/login" method="POST">
+                <div class="field-row">
+                    <input name="username" placeholder="Username or Email" required autofocus>
+                </div>
+                <div class="field-row">
+                    <div style="position: relative;">
+                        <input type="password" name="password" id="passwordInput" placeholder="Password" required>
+                        <button type="button" id="toggleLabel" onclick="togglePassword()" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--brand-primary); cursor: pointer; padding: 4px; font-size: 0.7rem; font-weight: 700;">
+                            SHOW
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full" style="padding: 1rem;">Login</button>
+            </form>
+
+            <footer style="margin-top: 2.5rem; text-align: center;">
+                <p class="small-text">
+                    New to the vault? <a href="/register" style="text-decoration: none; color: var(--brand-primary); font-weight: 700;">Create Account</a>
+                </p>
+                <p class="small-text-alt" style="margin-top: 1rem; color: var(--text-low); font-size: 0.75rem;">
+                    Are you an executor? <a href="/executor-login" style="text-decoration: none; color: var(--text-mid); font-weight: 700;">Access Assigned Vault</a>
+                </p>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid #f1f5f9;">
+                    <div style="display: flex; align-items: center; gap: 0.4rem; color: var(--text-low); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+                        End-to-end encrypted
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('passwordInput');
+            const label = document.getElementById('toggleLabel');
+            if (input.type === 'password') {
+                input.type = 'text';
+                label.innerText = 'HIDE';
+            } else {
+                input.type = 'password';
+                label.innerText = 'SHOW';
+            }
+        }
+    </script>
+</body>
+</html>

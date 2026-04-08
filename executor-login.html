@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executor Portal - Digital Afterlife Vault</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="auth-layout animate-in">
+        <div class="auth-card">
+            <header class="auth-header">
+                <h1 style="font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; color: var(--text-high);">Digital Afterlife Vault</h1>
+                <p style="color: var(--text-mid); font-size: 0.9rem;">Authenticated Protector Authorization</p>
+            </header>
+
+            <form action="/executor-login" method="POST" style="text-align: left;">
+                <div class="field-row">
+                    <label>Email Address</label>
+                    <input type="email" name="email" placeholder="Your email address" required autofocus>
+                </div>
+                <div class="field-row">
+                    <label>Access Code</label>
+                    <input type="text" name="accessCode" placeholder="Enter assigned 8-character code" required style="font-family: monospace; letter-spacing: 1px;">
+                </div>
+                <button type="submit" class="btn btn-primary w-full" style="padding: 1rem;">
+                    Authenticate & Access Vault
+                </button>
+            </form>
+
+            <footer style="margin-top: 2.5rem; text-align: center;">
+                <p class="small-text">
+                    Not an executor? <a href="/" style="text-decoration: none; color: var(--brand-primary); font-weight: 700;">Return Home</a>
+                </p>
+                <div style="margin-top: 2rem; background: #fff1f2; border: 1px solid #fecaca; padding: 1.25rem; border-radius: var(--radius-sm); display: flex; gap: 0.75rem; align-items: flex-start; text-align: left;">
+                    <p style="font-size: 0.75rem; color: #9f1239; line-height: 1.5; font-weight: 500;">
+                        Access is only granted after the inactivity verification and grace periods have fully expired.
+                    </p>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Registration - Digital Afterlife Vault</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="auth-layout animate-in">
+        <div class="auth-card">
+            <header class="auth-header">
+                <h1 style="font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; color: var(--text-high);">Digital Afterlife Vault</h1>
+                <p style="color: var(--text-mid); font-size: 0.9rem;">Register for enterprise-grade secure vault services</p>
+            </header>
+
+            <form action="/register" method="POST">
+                <div class="field-row">
+                    <input name="username" placeholder="Username" required autofocus>
+                </div>
+                <div class="field-row">
+                    <input type="email" name="email" placeholder="Email Address" required>
+                </div>
+                <div class="field-row">
+                    <input type="password" name="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-full" style="padding: 1rem;">Create Account</button>
+            </form>
+
+            <footer style="margin-top: 2.5rem; text-align: center;">
+                <p class="small-text" style="margin-bottom: 1.5rem;">
+                    Already have an account? <a href="/" style="text-decoration: none; color: var(--brand-primary); font-weight: 700;">Login</a>
+                </p>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid #f1f5f9;">
+                    <div style="display: flex; align-items: center; gap: 0.4rem; color: var(--text-low); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+                        Executor protected vault
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script></script>
+</body>
+</html>
